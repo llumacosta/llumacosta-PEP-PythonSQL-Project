@@ -53,22 +53,36 @@ def main():
 
 # This function will load the users.csv file into the users table, discarding any records with incomplete data
 def load_and_clean_users(file_path):
-
-    print("TODO: load_users")
+    with open(file_path,"r") as csvFile:
+        theReader = csv.reader(csvFile)
+        columns = next(theReader)
+        query = 'INSERT INTO users({0}) VALUES ({1})'
+        query = query.format(','.join(columns), ','.join('?' * len(columns)))
+        for data in theReader:
+            if len(data) == len(columns) and not any(len(ele) == 0 for ele in data):
+                cursor.execute(query,data)
+    # print("TODO: load_users")
 
 
 # This function will load the callLogs.csv file into the callLogs table, discarding any records with incomplete data
 def load_and_clean_call_logs(file_path):
-
-    print("TODO: load_call_logs")
+    with open(file_path,"r") as csvFile:
+        theReader = csv.reader(csvFile)
+        columns = next(theReader)
+        query = 'INSERT INTO callLogs({0}) VALUES ({1})'
+        query = query.format(','.join(columns), ','.join('?' * len(columns)))
+        for data in theReader:
+            if len(data) == len(columns) and not any(len(ele) == 0 for ele in data):
+                cursor.execute(query,data)
+    # print("TODO: load_call_logs")
 
 
 # This function will write analytics data to testUserAnalytics.csv - average call time, and number of calls per user.
 # You must save records consisting of each userId, avgDuration, and numCalls
 # example: 1,105.0,4 - where 1 is the userId, 105.0 is the avgDuration, and 4 is the numCalls.
 def write_user_analytics(csv_file_path):
-
-    print("TODO: write_user_analytics")
+    
+    # print("TODO: write_user_analytics")
 
 
 # This function will write the callLogs ordered by userId, then start time.
