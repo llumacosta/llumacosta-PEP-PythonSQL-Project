@@ -82,7 +82,8 @@ def load_and_clean_call_logs(file_path):
 # example: 1,105.0,4 - where 1 is the userId, 105.0 is the avgDuration, and 4 is the numCalls.
 def write_user_analytics(csv_file_path):
     
-    # print("TODO: write_user_analytics")
+    with open(csv_file_path,"w") as csvFile:
+        print("TODO: write_user_analytics")
 
 
 # This function will write the callLogs ordered by userId, then start time.
