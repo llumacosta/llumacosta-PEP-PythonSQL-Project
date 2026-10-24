@@ -80,27 +80,27 @@ def load_and_clean_call_logs(file_path):
 # example: 1,105.0,4 - where 1 is the userId, 105.0 is the avgDuration, and 4 is the numCalls.
 def write_user_analytics(csv_file_path):
     
-    with open(csv_file_path,"w") as csvFile:
+    with open(csv_file_path,"w", newline='') as csvFile:
         theWriter = csv.writer(csvFile)
         theWriter.writerow(['userId','avgDuration','numCalls'])
-        myUserId = cursor.execute('''SELECT userId FROM users''').fetchall()
-        for userId in myUserId:
-            userId = userId[0]
-            avgDuration = cursor.execute('''SELECT AVG(endTime - startTime) FROM callLogs WHERE userId = ?''', (userId,)).fetchone()[0]
-            numCalls = cursor.execute('''SELECT COUNT(*) FROM callLogs WHERE userId = ?''', (userId,)).fetchone()[0]
-            theWriter.writerow([userId, avgDuration, numCalls])
+        analytics = cursor.execute('''
+            SELECT userId, AVG(endTime - startTime), COUNT(*)
+            FROM callLogs
+            GROUP BY userId
+            ORDER BY userId
+        ''').fetchall()
+        theWriter.writerows(analytics)
         # print("TODO: write_user_analytics")
 
 
 # This function will write the callLogs ordered by userId, then start time.
 # Then, write the ordered callLogs to orderedCalls.csv
 def write_ordered_calls(csv_file_path):
-    with open(csv_file_path,"w") as csvFile:
+    with open(csv_file_path,"w", newline='') as csvFile:
         theWriter = csv.writer(csvFile)
-        theWriter.writerow(['callId','phoneNumber','startTime','endTime','direction','userId'])
+        theWriter.writerow(['callId', 'phoneNumber', 'startTime', 'endTime', 'direction', 'userId'])
         orderedCalls = cursor.execute('''SELECT * FROM callLogs ORDER BY userId, startTime''').fetchall()
-        for call in orderedCalls:
-            theWriter.writerow(call)
+        theWriter.writerows(orderedCalls)
     # print("TODO: write_ordered_calls")
 
 
