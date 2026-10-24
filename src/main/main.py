@@ -53,27 +53,25 @@ def main():
 
 # This function will load the users.csv file into the users table, discarding any records with incomplete data
 def load_and_clean_users(file_path):
-    with open(file_path,"r") as csvFile:
+    with open(file_path, "r", newline='') as csvFile:
         theReader = csv.reader(csvFile)
         columns = next(theReader)
-        query = 'INSERT INTO users({0}) VALUES ({1})'
-        query = query.format(','.join(columns), ','.join('?' * len(columns)))
+        query = 'INSERT INTO users({}) VALUES ({})'.format(','.join(columns), ','.join('?' * len(columns)))
         for data in theReader:
-            if len(data) == len(columns) and not any(len(ele) == 0 for ele in data):
-                cursor.execute(query,data)
+            if len(data) == len(columns) and all(ele.strip() for ele in data):
+                cursor.execute(query, data)
     # print("TODO: load_users")
 
 
 # This function will load the callLogs.csv file into the callLogs table, discarding any records with incomplete data
 def load_and_clean_call_logs(file_path):
-    with open(file_path,"r") as csvFile:
+    with open(file_path, "r", newline='') as csvFile:
         theReader = csv.reader(csvFile)
         columns = next(theReader)
-        query = 'INSERT INTO callLogs({0}) VALUES ({1})'
-        query = query.format(','.join(columns), ','.join('?' * len(columns)))
+        query = 'INSERT INTO callLogs({}) VALUES ({})'.format(','.join(columns), ','.join('?' * len(columns)))
         for data in theReader:
-            if len(data) == len(columns) and not any(len(ele) == 0 for ele in data):
-                cursor.execute(query,data)
+            if len(data) == len(columns) and all(ele.strip() for ele in data):
+                cursor.execute(query, data)
     # print("TODO: load_call_logs")
 
 
@@ -83,14 +81,27 @@ def load_and_clean_call_logs(file_path):
 def write_user_analytics(csv_file_path):
     
     with open(csv_file_path,"w") as csvFile:
-        print("TODO: write_user_analytics")
+        theWriter = csv.writer(csvFile)
+        theWriter.writerow(['userId','avgDuration','numCalls'])
+        myUserId = cursor.execute('''SELECT userId FROM users''').fetchall()
+        for userId in myUserId:
+            userId = userId[0]
+            avgDuration = cursor.execute('''SELECT AVG(endTime - startTime) FROM callLogs WHERE userId = ?''', (userId,)).fetchone()[0]
+            numCalls = cursor.execute('''SELECT COUNT(*) FROM callLogs WHERE userId = ?''', (userId,)).fetchone()[0]
+            theWriter.writerow([userId, avgDuration, numCalls])
+        # print("TODO: write_user_analytics")
 
 
 # This function will write the callLogs ordered by userId, then start time.
 # Then, write the ordered callLogs to orderedCalls.csv
 def write_ordered_calls(csv_file_path):
-
-    print("TODO: write_ordered_calls")
+    with open(csv_file_path,"w") as csvFile:
+        theWriter = csv.writer(csvFile)
+        theWriter.writerow(['callId','phoneNumber','startTime','endTime','direction','userId'])
+        orderedCalls = cursor.execute('''SELECT * FROM callLogs ORDER BY userId, startTime''').fetchall()
+        for call in orderedCalls:
+            theWriter.writerow(call)
+    # print("TODO: write_ordered_calls")
 
 
 
